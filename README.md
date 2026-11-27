@@ -6,9 +6,11 @@ Spotify for Creators 向けのポッドキャストアップロード補助ツ�
 
 - 音声ファイルを選択して Spotify for Creators の新規エピソード画面へアップロードする
 - MP3 タグのタイトルからエピソード番号を抽出する
-- episode.json に保存した説明文を自動入力する
+- `episode.json` に保存した説明文を自動入力する
 - シーズン番号 1 とエピソード番号を自動設定する
 - 公開設定画面の直前または公開設定画面まで進める
+- Windows の表示言語（日本語・英語）およびテーマ設定（ライト／ダークモード）に自動対応する
+- 終了時のウィンドウ位置・サイズを保存し、次回起動時に復元する
 
 ## 動作前提
 
@@ -24,19 +26,22 @@ Spotify for Creators 向けのポッドキャストアップロード補助ツ�
 
 ## ファイル構成
 
-- PodcastUploader.cs: アプリ本体
-- PodcastUploader.csproj: プロジェクト設定
-- episode.json: 説明文や音声ファイルパスの設定
-- bin/Debug/net10.0-windows/browser_data: Playwright の永続ブラウザープロファイル
+- `PodcastUploader.cs`: アプリ本体
+- `PodcastUploader.csproj`: プロジェクト設定
+- `episode.json`: 初回起動時の説明文・音声ファイルパスのテンプレート
+- `Resources/`: アプリケーションアイコン (`app.ico`, `app.png`)
+- `build_installer.ps1` / `installer.iss`: スタンドアロンインストーラ作成スクリプト (Inno Setup)
+- `LICENSE`: MIT ライセンス
 
-## episode.json
+## 設定ファイルの保存先
 
-アプリは次の優先順で episode.json を読み込みます。
+アプリの設定およびブラウザプロファイルは `%LOCALAPPDATA%\PodcastUploader`（例: `C:\Users\<ユーザー名>\AppData\Local\PodcastUploader`）に UTF-8（Unicode エスケープなし）で保存されます。
 
-- 開発環境: PodcastUploader.csproj が見つかるプロジェクトフォルダー配下の episode.json
-- 実行環境: 実行フォルダー配下の episode.json
+- `episode.json`: 説明文や前回選択した音声ファイルパス（初回起動時にアプリ同梱のテンプレートから自動コピー）
+- `settings.json`: ウィンドウ位置・サイズ・最大化状態
+- `browser_data\`: Playwright の永続ブラウザープロファイル
 
-そのため、dotnet run で起動したときはプロジェクト直下の episode.json が更新され、配布した実行環境では実行フォルダー側の episode.json が更新されます。最低限、次のような形式で利用できます。
+`episode.json` は最低限、次のような形式で利用できます。
 
 ```json
 {
@@ -128,8 +133,21 @@ dotnet restore
 
 その後に VS Code の C# 言語サービスやウィンドウを再読み込みしてください。
 
+## スタンドアロンインストーラの作成
+
+実行環境のアーキテクチャ（x64 / Arm64）に合わせたスタンドアロンインストーラ（`.exe`）を `.\Installer` フォルダに作成できます。
+
+```powershell
+.\build_installer.ps1
+```
+
 ## 補足
 
 - このツールは Spotify 側の Web UI に依存しています
 - Spotify 側の仕様変更により、突然動かなくなる可能性があります
 - 自動処理後の最終確認と公開操作は手動で行ってください
+
+## ライセンス
+
+MIT License - 詳細は [LICENSE](LICENSE) を参照してください。
+Copyright (c) 2026 Tomokazu Kizawa

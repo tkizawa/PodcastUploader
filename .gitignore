@@ -19,3 +19,7 @@ browser_data/
 # Environment variables
 .env
 .env.local
+
+# Project specific exclusion rules (Global rules)
+Installer/
+MSIX/
